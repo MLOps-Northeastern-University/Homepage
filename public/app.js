@@ -467,6 +467,28 @@
     addEventListener("popstate", () => { if (!box.hidden) { box.hidden = true; document.body.style.overflow = ""; } });
   })();
 
+  // The hero wallpaper brightens under the pointer, as on the sign-in page.
+  (() => {
+    const lit = document.getElementById('hero-lit'), hero = document.querySelector('.hero');
+    if (!lit || reduced) return;
+    hero.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const r = lit.getBoundingClientRect();
+      lit.style.setProperty('--x', (e.clientX - r.left) + 'px');
+      lit.style.setProperty('--y', (e.clientY - r.top) + 'px');
+      lit.classList.add('on');
+    });
+    hero.addEventListener('pointerleave', () => lit.classList.remove('on'));
+  })();
+
+  // Over the green hero the header is see-through; past it, solid again.
+  (() => {
+    const nav = document.querySelector('.nav'), hero = document.querySelector('.hero.v-a');
+    if (!nav || !hero) return;
+    const update = () => { const over = hero.getBoundingClientRect().bottom > nav.offsetHeight; nav.classList.toggle('on-hero', over); nav.classList.toggle('frosted', over && scrollY > 12); };
+    addEventListener('scroll', update, { passive: true }); addEventListener('resize', update); update();
+  })();
+
   wireTheme(); drawHero(); heroMotion(); drawMini(); buildStrip(); drawExplorer(); wireExplorer(); wireTabs(); wireReveal(); wireScroll();
   let rz = 0;
   window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { drawExplorer(); const s = document.getElementById('hero-chart'); if (s) { s.textContent = ''; drawHero(); } }, 150); });

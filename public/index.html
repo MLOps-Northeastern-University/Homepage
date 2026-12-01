@@ -57,7 +57,8 @@
 
   <main id="main">
     <!-- Hero -->
-    <section class="hero" id="top">
+    <section class="hero v-a" id="top">
+      <div class="hero-bg" aria-hidden="true"><i class="glow g1"></i><i class="glow g2"></i><i class="pat"></i><i class="pat lit" id="hero-lit"></i></div>
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <p class="eyebrow">Parkinson's monitoring</p>
@@ -70,11 +71,14 @@
             </a>
             <a class="btn btn-ghost" href="#explore">Explore a day</a>
           </div>
-          <ul class="chips" aria-label="What's in MedNova">
-            <li>Wear OS watch</li><li>Patient app</li><li>Care-team portal</li><li>MLOps on Google Cloud</li>
-          </ul>
+          
         </div>
 
+        <dl class="facts">
+            <div><dt>10 s</dt><dd>every window of the day scored</dd></div>
+            <div><dt>4</dt><dd>symptoms: OFF, dyskinesia, tremor, sleep</dd></div>
+            <div><dt>1 min</dt><dd>updates in Live mode</dd></div>
+          </dl>
         <div class="hero-art" id="hero-art" aria-hidden="true">
           <div class="window hero-window">
             <div class="bar"><span></span><span></span><span></span><em>Careportal · Maria A. · Yesterday</em></div>
