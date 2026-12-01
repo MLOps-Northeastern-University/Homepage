@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MedNova · Parkinson's monitoring</title>
+  <meta name="description" content="MedNova tracks Parkinson's symptoms through the whole day with a smartwatch, a patient app and a portal for the care team.">
+  <meta name="theme-color" content="#0e7a4f">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    document.documentElement.classList.add('js');
+    // Apply a saved theme before the page paints, so it never flashes the other one.
+    try { var t = localStorage.getItem('mednova-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="MedNova, home">
+        <img src="assets/mednova-mark.svg" alt="" width="32" height="32">
+        <span>MedNova</span>
+      </a>
+      <nav aria-label="Sections">
+        <a href="#how">How it works</a>
+        <a href="#explore">Explore a day</a>
+        <a href="#model">The model</a>
+        <a href="#mlops">MLOps</a>
+        <a href="#app">Get the app</a>
+        <a href="#team">Team</a>
+      </nav>
+      <div class="theme" role="group" aria-label="Theme">
+        <button type="button" data-theme-choice="light" aria-pressed="false" aria-label="Light" title="Light">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <button type="button" data-theme-choice="system" aria-pressed="true" aria-label="Match the system" title="Match the system">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+        </button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false" aria-label="Dark" title="Dark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+        </button>
+      </div>
+      <a class="btn btn-ghost nav-cta" href="https://mednova-portal.web.app">Care team sign-in</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Parkinson's monitoring</p>
+          <h1>See the whole day, not just the visit.</h1>
+          <p class="lede">A smartwatch, a patient app and a portal for the care team. A model reads every 10 seconds of wrist movement for OFF time, dyskinesia, tremor and sleep, so clinicians can adjust care between visits.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#demo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>
+              Watch the demo
+            </a>
+            <a class="btn btn-ghost" href="#explore">Explore a day</a>
+          </div>
+          <ul class="chips" aria-label="What's in MedNova">
+            <li>Wear OS watch</li><li>Patient app</li><li>Care-team portal</li><li>MLOps on Google Cloud</li>
+          </ul>
+        </div>
+
+        <div class="hero-art" id="hero-art" aria-hidden="true">
+          <div class="window hero-window">
+            <div class="bar"><span></span><span></span><span></span><em>Careportal · Maria A. · Yesterday</em></div>
+            <div class="hero-card">
+              <div class="hero-card-head">
+                <div>
+                  <div class="hero-kpi-label">Daily OFF time</div>
+                  <div class="hero-kpi"><span id="kpi">3.5</span> h <small class="warn">+1.3 h vs first week</small></div>
+                </div>
+                <div class="legend mini">
+                  <span><i class="sw sw-line"></i>Tremor estimate</span>
+                  <span><i class="sw sw-dose"></i>Dose</span>
+                </div>
+              </div>
+              <svg id="hero-chart" class="chart" viewBox="0 0 640 230" preserveAspectRatio="none"></svg>
+            </div>
+          </div>
+          <div class="phone hero-phone"><img src="assets/pd_medicines.png" alt=""></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- The problem -->
+    <section class="band" aria-labelledby="problem-h">
+      <div class="wrap">
+        <h2 id="problem-h" class="h2-center">A visit sees one hour. Parkinson's changes every hour.</h2>
+        <p class="sub-center">A dose wears off before the next one, dyskinesia peaks after it, tremor comes and goes. The watch fills in the rest of the day.</p>
+        <div class="daystrip" id="daystrip" role="img" aria-label="A 24-hour day: one hour is the clinic visit; the other waking hours are filled in by the watch, showing OFF and ON periods around each dose"></div>
+        <div class="daystrip-key">
+          <span><i class="k k-visit"></i>Clinic visit</span>
+          <span><i class="k k-off"></i>OFF, from the watch</span>
+          <span><i class="k k-on"></i>ON</span>
+          <span><i class="k k-sleep"></i>Asleep</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how" aria-labelledby="how-h">
+      <div class="wrap">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-h">Three things, and the patient only does one of them.</h2>
+        <ol class="steps">
+          <li class="step">
+            <div class="step-n">1</div>
+            <h3>Wear the watch</h3>
+            <p>It records wrist movement at 100 Hz from morning to night, and sends it through the phone. Nothing to press.</p>
+            <div class="step-art watch-art" aria-hidden="true">
+              <svg viewBox="0 0 120 120"><rect x="30" y="8" width="60" height="22" rx="6" class="strap"/><rect x="30" y="90" width="60" height="22" rx="6" class="strap"/><rect x="22" y="26" width="76" height="68" rx="20" class="case"/><path d="M38 62c6 0 7-14 13-14s6 12 11 12 6-7 10-7c3 0 4 2 6 2" class="wave"/></svg>
+            </div>
+          </li>
+          <li class="step">
+            <div class="step-n">2</div>
+            <h3>Tap a check-in</h3>
+            <p>Now and then the app asks how movement was in the last hour, and reminds them of each dose.</p>
+            <div class="step-art" aria-hidden="true">
+              <div class="mini-phone">
+                <div class="mp-status"><span>4:58</span><span class="mp-icons"><i></i><i></i><i></i></span></div>
+                <div class="mp-app"><img src="assets/mednova-mark.svg" alt="" width="22" height="22"><b>CareLoop</b></div>
+                <div class="mp-card">
+                  <b>How was your movement?</b>
+                  <small>Think of 4 PM to 5 PM.</small>
+                  <span class="opt">Stiff or slow</span>
+                  <span class="opt opt-pick">Good<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>
+                  <span class="opt">Extra movement</span>
+                  <i class="tap"></i>
+                </div>
+                <div class="mp-toast"><i class="pill"></i><span><b>4:00 PM · Levodopa</b><small>Time for your dose</small></span></div>
+              </div>
+            </div>
+          </li>
+          <li class="step">
+            <div class="step-n">3</div>
+            <h3>The care team sees the day</h3>
+            <p>The model scores every 10 seconds. The portal flags who needs review and shows each patient's day beside their doses.</p>
+            <div class="step-art" aria-hidden="true">
+              <div class="mini-portal">
+                <div class="mpt-row">
+                  <span class="mpt-av">MA</span>
+                  <span class="mpt-who"><b>Maria Alvarez</b><span class="mpt-flag"><i></i>Off time up 1.3 h a day</span></span>
+                  <span class="mpt-badge">Needs review</span>
+                </div>
+                <div class="mpt-chart">
+                  <svg id="mini-spark" class="chart" viewBox="0 0 300 90" preserveAspectRatio="none"></svg>
+                </div>
+                <div class="mpt-kpis">
+                  <span><small>Daily OFF</small><b>3.5 h</b></span>
+                  <span><small>Dyskinesia</small><b>0.7 h</b></span>
+                  <span><small>Doses on time</small><b>100%</b></span>
+                </div>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Interactive day -->
+    <section id="explore" class="band" aria-labelledby="explore-h">
+      <div class="wrap">
+        <p class="eyebrow">Explore a day</p>
+        <h2 id="explore-h">Zoom from the whole day to a single 10-second window.</h2>
+        <p class="sub">This is how the portal's timeline works, on a synthetic patient. Each point is the model's judgement of one window; zoomed out, a point is their average and the band their range.</p>
+        <div class="explorer card">
+          <div class="explorer-top">
+            <div class="seg" role="radiogroup" aria-label="Zoom">
+              <button role="radio" aria-checked="true" data-span="61200">Whole day</button>
+              <button role="radio" aria-checked="false" data-span="10800">3 hours</button>
+              <button role="radio" aria-checked="false" data-span="1800">30 minutes</button>
+              <button role="radio" aria-checked="false" data-span="300">5 minutes</button>
+            </div>
+            <div class="explorer-step" id="explorer-step" aria-live="polite">Each point: 10 minutes</div>
+          </div>
+          <svg id="explore-chart" class="chart" viewBox="0 0 1000 340" preserveAspectRatio="none" role="img" aria-label="Tremor estimate through the day, with doses"></svg>
+          <div class="legend">
+            <span><i class="sw sw-line"></i>Tremor estimate</span>
+            <span><i class="sw sw-band"></i>Range within each point</span>
+            <span><i class="sw sw-dys"></i>Dyskinesia likelihood</span>
+            <span><i class="sw sw-thr"></i>OFF threshold</span>
+            <span><i class="sw sw-dose"></i>Dose</span>
+          </div>
+          <p class="hint" id="explore-hint">Scroll or pinch on the chart to zoom, drag to move.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product tour -->
+    <section aria-labelledby="tour-h">
+      <div class="wrap">
+        <p class="eyebrow">The product</p>
+        <h2 id="tour-h">Built for the people on both ends.</h2>
+        <div class="tabs" role="tablist" aria-label="Product tour">
+          <button role="tab" id="tab-team" aria-controls="panel-team" aria-selected="true">Care team</button>
+          <button role="tab" id="tab-mon" aria-controls="panel-mon" aria-selected="false" tabindex="-1">Monitoring</button>
+          <button role="tab" id="tab-app" aria-controls="panel-app" aria-selected="false" tabindex="-1">Patient app</button>
+        </div>
+        <div class="panel" role="tabpanel" id="panel-team" aria-labelledby="tab-team">
+          <div class="panel-copy">
+            <h3>Read the patient before they walk in</h3>
+            <ul class="ticks">
+              <li>Who needs review first: more OFF time, missed doses, a watch not worn</li>
+              <li>OFF time, dyskinesia, dose adherence and wear time against the patient's own first week</li>
+              <li>Medicines now, the last visit and its plan</li>
+              <li>Visits started by anyone on the team, signed by a doctor</li>
+            </ul>
+          </div>
+          <picture><source media="(prefers-color-scheme: dark)" srcset="assets/shot-overview-dark.png"><img class="shot" src="assets/shot-overview-light.png" alt="A patient's overview in the care portal: daily OFF time up 1.3 hours since the first week, medicines and the last visit"></picture>
+        </div>
+        <div class="panel" role="tabpanel" id="panel-mon" aria-labelledby="tab-mon" hidden>
+          <div class="panel-copy">
+            <h3>Every dose, and what happened after it</h3>
+            <ul class="ticks">
+              <li>The symptom timeline, from the whole day to single 10-second windows</li>
+              <li>Dose response: how long each dose holds, against the first week</li>
+              <li>OFF time trend across the monitoring period</li>
+              <li>Live mode: a score every minute, while the patient is in the room</li>
+            </ul>
+          </div>
+          <picture><source media="(prefers-color-scheme: dark)" srcset="assets/shot-timeline-dark.png"><img class="shot" src="assets/shot-timeline-light.png" alt="The symptom timeline zoomed in on an afternoon, with dose response and OFF time trend below"></picture>
+        </div>
+        <div class="panel" role="tabpanel" id="panel-app" aria-labelledby="tab-app" hidden>
+          <div class="panel-copy">
+            <h3>Asks little, keeps them in touch</h3>
+            <ul class="ticks">
+              <li>A one-tap check-in: stiff or slow, good, or extra movement</li>
+              <li>Today's doses as a ring, with reminders</li>
+              <li>Daily questions from the care plan</li>
+              <li>Appointments, call-backs and messages with the clinic</li>
+            </ul>
+          </div>
+          <picture><source media="(prefers-color-scheme: dark)" srcset="assets/phones-dark.png"><img class="shot plain" src="assets/phones-light.png" alt="Four screens of the CareLoop patient app"></picture>
+        </div>
+      </div>
+    </section>
+
+    <!-- The model -->
+    <section id="model" class="band" aria-labelledby="model-h">
+      <div class="wrap">
+        <p class="eyebrow">The model</p>
+        <h2 id="model-h">Four questions, every 10 seconds.</h2>
+        <div class="grid4">
+          <div class="card measure"><div class="m-ic m-off"></div><h3>OFF</h3><p>Has the last dose worn off? The slowness and stiffness of an OFF period.</p></div>
+          <div class="card measure"><div class="m-ic m-dys"></div><h3>Dyskinesia</h3><p>Extra, involuntary movement, often at a dose's peak.</p></div>
+          <div class="card measure"><div class="m-ic m-tre"></div><h3>Tremor</h3><p>Rhythmic shaking at 3 to 7 Hz, and how much of the hour it took.</p></div>
+          <div class="card measure"><div class="m-ic m-slp"></div><h3>Sleep</h3><p>Asleep or awake, so night-time stillness isn't read as OFF.</p></div>
+        </div>
+        <div class="honest card">
+          <h3>How we test it</h3>
+          <p>MedNova is a research prototype trained on the public <a href="https://osf.io/5xvwn/">COPS dataset</a> of people with Parkinson's at home, labelled by their own hourly diaries. We test it only on patients it never saw, and measure what a clinician needs: whether it ranks a patient's worse hours above their better ones, compared with their own normal. It supports a clinician's judgement; it doesn't make a diagnosis.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MLOps -->
+    <section id="mlops" aria-labelledby="mlops-h">
+      <div class="wrap">
+        <p class="eyebrow">MLOps</p>
+        <h2 id="mlops-h">A model that keeps itself honest.</h2>
+        <p class="sub">Everything runs on Google Cloud, set up with Terraform and released through GitHub Actions. A new model reaches patients only after it passes its gates; the last one is a click away if it doesn't hold up. Every night the live scores are checked against check-ins and the training data, and drift starts a retrain.</p>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.png"><img class="shot plain" src="assets/flow-light.png" alt="The product path from watch to portal, and the model's lifecycle: data pipeline, training, release, monitoring, retraining"></picture>
+      </div>
+    </section>
+
+    <!-- Privacy -->
+    <section class="band" aria-labelledby="safe-h">
+      <div class="wrap">
+        <p class="eyebrow">Privacy and safety</p>
+        <h2 id="safe-h">Health data, handled like health data.</h2>
+        <div class="grid4">
+          <div class="card safe"><h3>Only the care team</h3><p>Staff sign in with hospital accounts; admins never see patient data.</p></div>
+          <div class="card safe"><h3>Every access recorded</h3><p>An audit log of who opened what, and when.</p></div>
+          <div class="card safe"><h3>Deleted on schedule</h3><p>Monitoring data is removed a set time after monitoring ends.</p></div>
+          <div class="card safe"><h3>Synthetic in demos</h3><p>Every patient on this page is made up. MedNova is not a medical device.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Get the app -->
+    <section id="app" aria-labelledby="app-h">
+      <div class="wrap">
+        <div class="getapp card">
+          <div class="getapp-copy">
+            <p class="eyebrow">For patients</p>
+            <h2 id="app-h">Get CareLoop</h2>
+            <p class="sub">Your clinic gives you a code when they start your monitoring. The app and the watch do the rest.</p>
+            <ol class="getapp-steps">
+              <li><span>1</span><div><b>Download the app</b><small>Android 16 or newer, with a Wear OS 5 watch</small></div></li>
+              <li><span>2</span><div><b>Enter your clinic's code</b><small>The eight-character code from your clinic; no account to make</small></div></li>
+              <li><span>3</span><div><b>Wear the watch</b><small>Open CareLoop on it and keep it near your phone</small></div></li>
+            </ol>
+            <div class="cta-row">
+              <a class="btn btn-primary btn-store" aria-disabled="true" href="#app" title="Coming soon">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>
+                <span><small>Download for</small>Android</span>
+              </a>
+              <span class="soon">Coming soon</span>
+            </div>
+          </div>
+          <div class="getapp-art" aria-hidden="true">
+            <div class="phone ga-phone ga-back"><img src="assets/pd_care.png" alt=""></div>
+            <div class="phone ga-phone ga-front"><img src="assets/pd_medicines.png" alt=""></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Demo -->
+    <section id="demo" class="band" aria-labelledby="demo-h">
+      <div class="wrap">
+        <p class="eyebrow">Demo</p>
+        <h2 id="demo-h">The watch, the app and the portal, end to end.</h2>
+        <div class="video" role="img" aria-label="Product demo video, coming soon">
+          <img src="assets/video.png" alt="">
+        </div>
+      </div>
+    </section>
+
+    <!-- Team -->
+    <section id="team" class="team-section" aria-labelledby="team-h">
+      <div class="wrap">
+        <p class="eyebrow">Team</p>
+        <h2 id="team-h">Built by five students at Northeastern University.</h2>
+        <p class="sub">MLOps, Fall 2026.</p>
+        <ul class="team">
+          <li><span class="av">AV</span>Ayush Varma</li>
+          <li><span class="av">DP</span>Dhruv Puri</li>
+          <li><span class="av">SS</span>Sam Selvaraj</li>
+          <li><span class="av">SB</span>Shaikh Basim Mushtaque Ahmed</li>
+          <li><span class="av">TS</span>Tejaswini Sarikonda</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <div class="brand"><img src="assets/mednova-mark.svg" alt="" width="28" height="28"><span>MedNova</span></div>
+      <nav aria-label="Code">
+        <a href="https://github.com/MLOps-Northeastern-University">GitHub</a>
+        <a href="https://github.com/MLOps-Northeastern-University/Careportal">Careportal</a>
+        <a href="https://github.com/MLOps-Northeastern-University/AndroidApp">AndroidApp</a>
+        <a href="https://github.com/MLOps-Northeastern-University/Backend">Backend</a>
+        <a href="https://github.com/MLOps-Northeastern-University/MLModel">MLModel</a>
+      </nav>
+      <p>A course project for MLOps at Northeastern University. Not a medical device.</p>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
