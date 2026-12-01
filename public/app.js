@@ -167,27 +167,43 @@
   function buildStrip() {
     const strip = document.getElementById('daystrip');
     if (!strip) return;
-    const VISIT = 10;
+    const VISIT = 9; // a visit at 9 am, during the morning dose's ON time
+    const per = H / WINDOW;
     for (let hr = 0; hr < 24; hr++) {
       const cell = document.createElement('div');
-      cell.className = 'h' + (hr === VISIT ? ' visit' : '');
+      const awake = hr >= 6 && hr < 23;
+      let state = 'sleep', share = 0;
+      if (awake) {
+        const i0 = ((hr * H - DAY_START) / WINDOW) | 0;
+        let off = 0; for (let i = i0; i < i0 + per; i++) off += tremor[i] > 2 ? 1 : 0;
+        share = off / per; state = share >= 0.25 ? 'off' : 'on';
+      }
+      cell.className = `h ` + state + (hr === VISIT ? ' visit' : '');
+      cell.title = `` + fmt(hr * H) + ': ' + (state === 'sleep' ? 'asleep' : state === 'off' ? `OFF ` + Math.round(share * 60) + ' min' : 'ON');
       const fill = document.createElement('div');
       fill.className = 'fill';
-      const awake = hr >= 6 && hr < 23;
-      if (!awake) fill.style.background = 'var(--sleep)';
-      else {
-        const i0 = ((hr * H - DAY_START) / WINDOW) | 0, i1 = i0 + H / WINDOW;
-        let off = 0; for (let i = i0; i < i1; i++) off += tremor[i] > 2 ? 1 : 0;
-        const share = off / (H / WINDOW);
-        fill.style.background = `color-mix(in srgb, var(--line) ${Math.round(12 + share * 88)}%, var(--wash))`;
-      }
-      fill.style.transitionDelay = `${(reduced ? 0 : hr * 45)}ms`;
+      if (state === 'off') fill.style.background = `color-mix(in srgb, var(--line) ` + Math.round(45 + share * 55) + `%, var(--wash))`;
+      fill.style.transitionDelay = (reduced ? 0 : hr * 45) + 'ms';
       cell.appendChild(fill);
-      if (hr % 6 === 0) { const t = document.createElement('span'); t.className = 't' + (hr === 0 || hr === 12 ? ' show' : ''); t.textContent = fmt(hr * H); cell.appendChild(t); }
-      if (hr === VISIT) { const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'Clinic visit'; cell.style.overflow = 'visible'; cell.appendChild(tag); }
+      if (hr === VISIT) { const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'Clinic visit'; cell.appendChild(tag); }
       strip.appendChild(cell);
     }
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { strip.classList.add('in'); io.disconnect(); } }), { threshold: 0.4 });
+    // A time axis under the strip.
+    const axis = document.createElement('div');
+    axis.className = 'daystrip-axis';
+    for (const hr of [0, 6, 12, 18, 24]) { const t = document.createElement('span'); t.style.left = (hr / 24 * 100) + '%'; t.textContent = fmt((hr % 24) * H); axis.appendChild(t); }
+    strip.after(axis);
+    // What the visit saw, against what the watch saw.
+    let offWin = 0, runs = 0, inRun = 0;
+    for (let i = 0; i < n; i++) { if (tremor[i] > 2) { offWin++; inRun++; } else { if (inRun >= 90) runs++; inRun = 0; } }
+    if (inRun >= 90) runs++;
+    const sum = document.createElement('div');
+    sum.className = 'daystrip-sum';
+    sum.innerHTML = `<div><small>The visit saw</small><b><i class="k k-on"></i>One hour, ON</b></div>` +
+      `<div><small>The watch saw</small><b><i class="k k-off"></i>` + (offWin * WINDOW / H).toFixed(1) + ` h OFF, in ` + runs + ` wearing-off spells</b></div>`;
+    const key = document.querySelector('.daystrip-key');
+    (key || axis).after(sum);
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { strip.classList.add('in'); sum.classList.add('in'); io.disconnect(); } }), { threshold: 0.4 });
     io.observe(strip);
   }
 

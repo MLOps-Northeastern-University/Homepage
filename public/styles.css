@@ -511,3 +511,28 @@ section.band { background: var(--bg-band); border-block: 1px solid var(--border)
   .pan-hint { display: inline-flex !important; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--muted); }
   .pan-hint svg { width: 15px; height: 15px; }
 }
+
+/* Day strip: ON in the brand tint, OFF in purple, sleep hatched; a time axis and a summary */
+.daystrip .h { border-color: transparent; }
+.daystrip .h.on .fill { background: color-mix(in srgb, var(--primary) 22%, var(--card)); }
+.daystrip .h.sleep .fill { background: repeating-linear-gradient(135deg, var(--sleep) 0 4px, transparent 4px 8px), var(--bg); }
+.daystrip .h.visit { outline: 2.5px solid var(--fg); outline-offset: 3px; overflow: visible; z-index: 1; }
+.daystrip .tag { top: -40px; }
+.daystrip .tag::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; background: var(--visit); transform: translateX(-50%) rotate(45deg); border-radius: 2px; z-index: -1; }
+.daystrip .t { display: none !important; }
+.daystrip-axis { position: relative; max-width: 980px; height: 20px; margin: 10px auto 0; font-size: 12.5px; color: var(--muted); }
+.daystrip-axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.daystrip-axis span:first-child { transform: none; }
+.daystrip-axis span:last-child { transform: translateX(-100%); }
+.k-on { background: color-mix(in srgb, var(--primary) 22%, var(--card)); border: 0; }
+.k-sleep { background: repeating-linear-gradient(135deg, var(--sleep) 0 3px, transparent 3px 6px), var(--bg); border: 1px solid var(--border); }
+.daystrip-sum { max-width: 980px; margin: 30px auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.daystrip-sum > div { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; opacity: 0; transform: translateY(10px); transition: opacity .7s var(--ease) 1.3s, transform .7s var(--ease) 1.3s; }
+.daystrip-sum > div + div { transition-delay: 1.6s; }
+.daystrip-sum.in > div { opacity: 1; transform: none; }
+.daystrip-sum small { display: block; font-size: 12.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.daystrip-sum b { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 18px; }
+.daystrip-sum .k { flex: none; }
+@media (max-width: 700px) { .daystrip-sum { grid-template-columns: 1fr; } .daystrip-axis span:nth-child(2), .daystrip-axis span:nth-child(4) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .daystrip-sum > div { opacity: 1; transform: none; } }
+.daystrip-key { margin-top: 22px; }
