@@ -76,7 +76,7 @@
     el('path', { d: pathOf(band) + 'Z', class: 'bd fade' }, svg);
     for (const d of DOSES) el('line', { x1: x(d), x2: x(d), y1: pad.t, y2: h - pad.b, class: 'dose fade' }, svg);
     const line = el('path', { d: pathOf(b.map((p) => [x(p.t), y(p.mean)])), class: 'ln' }, svg);
-    for (const t of [6, 9, 12, 15, 18, 21].map((k) => k * H)) {
+    for (const t of (w < 480 ? [6, 12, 18] : [6, 9, 12, 15, 18, 21]).map((k) => k * H)) {
       const tx = el('text', { x: x(t), y: h - 4, 'text-anchor': t === DAY_START ? 'start' : 'middle' }, svg);
       tx.textContent = fmt(t);
     }
@@ -390,6 +390,35 @@
     buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.themeChoice)));
     apply(root.dataset.theme || 'system');
   }
+
+  // On phones, wide portal screenshots open on the patient page rather than the sidebar.
+  const panToContent = () => document.querySelectorAll(".pan").forEach((p) => {
+    if (p.scrollWidth > p.clientWidth && p.querySelector("img[src*=shot-]")) p.scrollLeft = p.scrollWidth * 0.27;
+  });
+  window.addEventListener("load", panToContent);
+  document.querySelectorAll("[role=tab]").forEach((t) => t.addEventListener("click", () => requestAnimationFrame(panToContent)));
+
+  // ---------- The phone menu ----------
+  (() => {
+    const nav = document.querySelector(".nav"), btn = document.querySelector(".menu-btn");
+    if (!btn) return;
+    const set = (open) => { nav.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open)); btn.setAttribute("aria-label", open ? "Close menu" : "Menu"); };
+    btn.addEventListener("click", () => set(!nav.classList.contains("open")));
+    nav.querySelectorAll("nav a").forEach((a) => a.addEventListener("click", () => set(false)));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+    document.addEventListener("click", (e) => { if (!nav.contains(e.target)) set(false); });
+  })();
+
+  // ---------- Team dots follow the swipe ----------
+  (() => {
+    const list = document.querySelector(".team"), dots = [...document.querySelectorAll(".team-dots i")];
+    if (!list || !dots.length) return;
+    list.addEventListener("scroll", () => {
+      const items = [...list.children], mid = list.scrollLeft + list.clientWidth / 2;
+      let best = 0; items.forEach((it, i) => { if (Math.abs(it.offsetLeft + it.offsetWidth / 2 - mid) < Math.abs(items[best].offsetLeft + items[best].offsetWidth / 2 - mid)) best = i; });
+      dots.forEach((d, i) => d.classList.toggle("on", i === best));
+    }, { passive: true });
+  })();
 
   wireTheme(); drawHero(); heroMotion(); drawMini(); buildStrip(); drawExplorer(); wireExplorer(); wireTabs(); wireReveal(); wireScroll();
   let rz = 0;

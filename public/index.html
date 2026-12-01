@@ -24,25 +24,18 @@
         <img src="assets/mednova-mark.svg" alt="" width="32" height="32">
         <span>MedNova</span>
       </a>
-      <nav aria-label="Sections">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path class="m1" d="M4 7h16"/><path class="m2" d="M4 12h16"/><path class="m3" d="M4 17h16"/></svg>
+      </button>
+      <nav aria-label="Sections" id="site-nav">
         <a href="#how">How it works</a>
         <a href="#explore">Explore a day</a>
         <a href="#model">The model</a>
         <a href="#mlops">MLOps</a>
         <a href="#app">Get the app</a>
         <a href="#team">Team</a>
+        <a class="menu-only" href="https://mednova-portal.web.app">Care team sign-in</a>
       </nav>
-      <div class="theme" role="group" aria-label="Theme">
-        <button type="button" data-theme-choice="light" aria-pressed="false" aria-label="Light" title="Light">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-        </button>
-        <button type="button" data-theme-choice="system" aria-pressed="true" aria-label="Match the system" title="Match the system">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
-        </button>
-        <button type="button" data-theme-choice="dark" aria-pressed="false" aria-label="Dark" title="Dark">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
-        </button>
-      </div>
       <a class="btn btn-ghost nav-cta" href="https://mednova-portal.web.app">Care team sign-in</a>
     </div>
   </header>
@@ -173,10 +166,10 @@
         <div class="explorer card">
           <div class="explorer-top">
             <div class="seg" role="radiogroup" aria-label="Zoom">
-              <button role="radio" aria-checked="true" data-span="61200">Whole day</button>
-              <button role="radio" aria-checked="false" data-span="10800">3 hours</button>
-              <button role="radio" aria-checked="false" data-span="1800">30 minutes</button>
-              <button role="radio" aria-checked="false" data-span="300">5 minutes</button>
+              <button role="radio" aria-checked="true" data-span="61200"><span class="long">Whole day</span><span class="short">Day</span></button>
+              <button role="radio" aria-checked="false" data-span="10800"><span class="long">3 hours</span><span class="short">3 h</span></button>
+              <button role="radio" aria-checked="false" data-span="1800"><span class="long">30 minutes</span><span class="short">30 min</span></button>
+              <button role="radio" aria-checked="false" data-span="300"><span class="long">5 minutes</span><span class="short">5 min</span></button>
             </div>
             <div class="explorer-step" id="explorer-step" aria-live="polite">Each point: 10 minutes</div>
           </div>
@@ -213,7 +206,7 @@
               <li>Visits started by anyone on the team, signed by a doctor</li>
             </ul>
           </div>
-          <picture><source media="(prefers-color-scheme: dark)" srcset="assets/shot-overview-dark.png"><img class="shot" src="assets/shot-overview-light.png" alt="A patient's overview in the care portal: daily OFF time up 1.3 hours since the first week, medicines and the last visit"></picture>
+          <div class="pan"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/shot-overview-dark.png"><img class="shot" src="assets/shot-overview-light.png" alt="A patient's overview in the care portal: daily OFF time up 1.3 hours since the first week, medicines and the last visit"></picture></div><span class="pan-hint">Swipe to see the rest</span>
         </div>
         <div class="panel" role="tabpanel" id="panel-mon" aria-labelledby="tab-mon" hidden>
           <div class="panel-copy">
@@ -225,7 +218,7 @@
               <li>Live mode: a score every minute, while the patient is in the room</li>
             </ul>
           </div>
-          <picture><source media="(prefers-color-scheme: dark)" srcset="assets/shot-timeline-dark.png"><img class="shot" src="assets/shot-timeline-light.png" alt="The symptom timeline zoomed in on an afternoon, with dose response and OFF time trend below"></picture>
+          <div class="pan"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/shot-timeline-dark.png"><img class="shot" src="assets/shot-timeline-light.png" alt="The symptom timeline zoomed in on an afternoon, with dose response and OFF time trend below"></picture></div><span class="pan-hint">Swipe to see the rest</span>
         </div>
         <div class="panel" role="tabpanel" id="panel-app" aria-labelledby="tab-app" hidden>
           <div class="panel-copy">
@@ -237,7 +230,7 @@
               <li>Appointments, call-backs and messages with the clinic</li>
             </ul>
           </div>
-          <picture><source media="(prefers-color-scheme: dark)" srcset="assets/phones-dark.png"><img class="shot plain" src="assets/phones-light.png" alt="Four screens of the CareLoop patient app"></picture>
+          <div class="pan"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/phones-dark.png"><img class="shot plain" src="assets/phones-light.png" alt="Four screens of the CareLoop patient app"></picture></div><span class="pan-hint">Swipe to see the rest</span>
         </div>
       </div>
     </section>
@@ -266,7 +259,7 @@
         <p class="eyebrow">MLOps</p>
         <h2 id="mlops-h">A model that keeps itself honest.</h2>
         <p class="sub">Everything runs on Google Cloud, set up with Terraform and released through GitHub Actions. A new model reaches patients only after it passes its gates; the last one is a click away if it doesn't hold up. Every night the live scores are checked against check-ins and the training data, and drift starts a retrain.</p>
-        <picture><source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.png"><img class="shot plain" src="assets/flow-light.png" alt="The product path from watch to portal, and the model's lifecycle: data pipeline, training, release, monitoring, retraining"></picture>
+        <div class="pan"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.png"><img class="shot plain" src="assets/flow-light.png" alt="The product path from watch to portal, and the model's lifecycle: data pipeline, training, release, monitoring, retraining"></picture></div><span class="pan-hint">Swipe to see the rest</span>
       </div>
     </section>
 
@@ -337,21 +330,55 @@
           <li><span class="av">SB</span>Shaikh Basim Mushtaque Ahmed</li>
           <li><span class="av">TS</span>Tejaswini Sarikonda</li>
         </ul>
+        <div class="team-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
       </div>
     </section>
   </main>
 
   <footer class="foot">
-    <div class="wrap foot-inner">
-      <div class="brand"><img src="assets/mednova-mark.svg" alt="" width="28" height="28"><span>MedNova</span></div>
-      <nav aria-label="Code">
-        <a href="https://github.com/MLOps-Northeastern-University">GitHub</a>
-        <a href="https://github.com/MLOps-Northeastern-University/Careportal">Careportal</a>
-        <a href="https://github.com/MLOps-Northeastern-University/AndroidApp">AndroidApp</a>
-        <a href="https://github.com/MLOps-Northeastern-University/Backend">Backend</a>
-        <a href="https://github.com/MLOps-Northeastern-University/MLModel">MLModel</a>
-      </nav>
-      <p>A course project for MLOps at Northeastern University. Not a medical device.</p>
+    <div class="wrap">
+      <div class="foot-top">
+        <div class="foot-brand">
+          <a class="brand" href="#top"><img src="assets/mednova-mark.svg" alt="" width="30" height="30"><span>MedNova</span></a>
+          <p>See the whole day, not just the visit. Parkinson's monitoring with a watch, an app and a portal for the care team.</p>
+        </div>
+        <nav class="foot-col" aria-label="Product">
+          <h3>Product</h3>
+          <a href="#how">How it works</a>
+          <a href="#explore">Explore a day</a>
+          <a href="#model">The model</a>
+          <a href="#mlops">MLOps</a>
+        </nav>
+        <nav class="foot-col" aria-label="For people">
+          <h3>For</h3>
+          <a href="#app">Patients</a>
+          <a href="https://mednova-portal.web.app">Care teams</a>
+          <a href="#demo">Demo</a>
+          <a href="#team">Team</a>
+        </nav>
+        <nav class="foot-col" aria-label="Code">
+          <h3>Code</h3>
+          <a href="https://github.com/MLOps-Northeastern-University">GitHub</a>
+          <a href="https://github.com/MLOps-Northeastern-University/Careportal">Careportal</a>
+          <a href="https://github.com/MLOps-Northeastern-University/AndroidApp">AndroidApp</a>
+          <a href="https://github.com/MLOps-Northeastern-University/Backend">Backend</a>
+          <a href="https://github.com/MLOps-Northeastern-University/MLModel">MLModel</a>
+        </nav>
+      </div>
+      <div class="foot-bottom">
+        <p>A course project for MLOps at Northeastern University, Fall 2026. Not a medical device.</p>
+        <div class="theme foot-theme" role="group" aria-label="Theme">
+        <button type="button" data-theme-choice="light" aria-pressed="false" aria-label="Light" title="Light">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <button type="button" data-theme-choice="system" aria-pressed="true" aria-label="Match the system" title="Match the system">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+        </button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false" aria-label="Dark" title="Dark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+        </button>
+      </div>
+      </div>
     </div>
   </footer>
 
