@@ -476,3 +476,23 @@ section.band { background: var(--bg-band); border-block: 1px solid var(--border)
   .team-dots i.on { width: 18px; border-radius: 3px; background: var(--primary); }
 }
 .team-dots { display: none; }
+
+/* The header theme toggle: a moon in light, a sun in dark */
+.theme-toggle { position: relative; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer; display: grid; place-items: center; overflow: hidden; transition: border-color .2s, transform .2s; }
+.theme-toggle:hover { border-color: color-mix(in srgb, var(--primary) 40%, var(--border)); }
+.theme-toggle:active { transform: scale(.94); }
+.theme-toggle svg { position: absolute; width: 19px; height: 19px; transition: transform .5s var(--ease), opacity .3s; }
+.theme-toggle .i-sun { opacity: 0; transform: rotate(-90deg) scale(.5); }
+.theme-toggle .i-moon { opacity: 1; transform: none; }
+.theme-toggle.is-dark .i-sun { opacity: 1; transform: none; }
+.theme-toggle.is-dark .i-moon { opacity: 0; transform: rotate(90deg) scale(.5); }
+.theme-toggle { margin-left: -12px; }
+@media (max-width: 1080px) { .theme-toggle { margin-left: 8px; } }
+
+/* In the phone menu: a theme row; the header toggle is for desktop */
+.menu-theme { display: none; }
+@media (max-width: 1080px) {
+  .theme-toggle { display: none; }
+  .menu-theme { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; margin-top: 4px; border-top: 1px solid var(--border); color: var(--muted); font-weight: 600; font-size: 15px; }
+  .menu-theme .theme button { width: 40px; height: 34px; }
+}

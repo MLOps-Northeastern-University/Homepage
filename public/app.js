@@ -376,6 +376,7 @@
   function wireTheme() {
     const root = document.documentElement;
     const buttons = document.querySelectorAll('[data-theme-choice]');
+    const toggle = document.querySelector('.theme-toggle');
     // Each <picture>'s dark source follows the choice too, not just the system setting.
     const darkSources = [...document.querySelectorAll('picture source')].filter((s) => /prefers-color-scheme:\s*dark/.test(s.media));
     darkSources.forEach((s) => { s.dataset.media = s.media; });
@@ -383,11 +384,16 @@
       if (choice === 'system') delete root.dataset.theme; else root.dataset.theme = choice;
       darkSources.forEach((s) => { s.media = choice === 'dark' ? 'all' : choice === 'light' ? 'not all' : s.dataset.media; });
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeChoice === choice)));
+      const dark = choice === 'dark' || (choice === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+      if (toggle) { toggle.classList.toggle('is-dark', dark); toggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme'); }
       try { if (choice === 'system') localStorage.removeItem('mednova-theme'); else localStorage.setItem('mednova-theme', choice); } catch (e) { /* private mode */ }
       // The charts read their colours from CSS, so redraw them in the new ones.
       requestAnimationFrame(() => { drawExplorer(); });
     };
     buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.themeChoice)));
+    if (toggle) toggle.addEventListener('click', () => apply(toggle.classList.contains('is-dark') ? 'light' : 'dark'));
+    // Following the system, the toggle shows whatever the system switches to.
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!root.dataset.theme) apply('system'); });
     apply(root.dataset.theme || 'system');
   }
 
