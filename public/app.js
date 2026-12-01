@@ -426,6 +426,31 @@
     }, { passive: true });
   })();
 
+  // ---------- Phones: tap a wide picture to see it large ----------
+  (() => {
+    const box = document.getElementById("lightbox");
+    if (!box) return;
+    const img = box.querySelector("img"), scroller = box.querySelector(".lb-scroll");
+    let opener = null;
+    const close = () => { if (box.hidden) return; box.hidden = true; document.body.style.overflow = ""; if (history.state && history.state.lightbox) history.back(); if (opener) opener.focus(); };
+    document.querySelectorAll(".pan").forEach((pan) => {
+      pan.tabIndex = -1;
+      pan.addEventListener("click", () => {
+        if (innerWidth > 700) return;
+        const pic = pan.querySelector("img");
+        img.src = pic.currentSrc || pic.src; img.alt = pic.alt;
+        box.hidden = false; document.body.style.overflow = "hidden"; opener = pan;
+        history.pushState({ lightbox: true }, "");
+        requestAnimationFrame(() => { scroller.scrollLeft = pic.src.includes("shot-") ? (scroller.scrollWidth - scroller.clientWidth) * 0.4 : 0; scroller.scrollTop = 0; box.querySelector(".lb-close").focus(); });
+      });
+    });
+    box.querySelector(".lb-close").addEventListener("click", close);
+    box.addEventListener("click", (e) => { if (e.target === box || e.target === scroller) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    // The phone back button closes it instead of leaving the page.
+    addEventListener("popstate", () => { if (!box.hidden) { box.hidden = true; document.body.style.overflow = ""; } });
+  })();
+
   wireTheme(); drawHero(); heroMotion(); drawMini(); buildStrip(); drawExplorer(); wireExplorer(); wireTabs(); wireReveal(); wireScroll();
   let rz = 0;
   window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { drawExplorer(); const s = document.getElementById('hero-chart'); if (s) { s.textContent = ''; drawHero(); } }, 150); });
