@@ -2,7 +2,7 @@
 
 The public landing page for MedNova, our Parkinson's monitoring system: what it does, how it works, the product, the model, and how patients get the app. It is meant for the Firebase Hosting site `mednova.web.app`.
 
-> **Status:** built and checked locally (light and dark, desktop and phone). Not deployed yet. The demo video, the app download link and a few photos are still to come.
+> **Status:** live at https://mednova.web.app. The demo video plays on the page, and "Download for Android" fetches the CareLoop test build from this repo's latest release.
 
 ## What's on the page
 
@@ -59,4 +59,5 @@ firebase deploy --only hosting --project <project-id>
 
 | Date | Who | What | PR |
 |---|---|---|---|
+| 2026-12-06 | Sam Selvaraj | Live at mednova.web.app in the team's Firebase project. A new hero in the sign-in page's green, the day strip with the visit against the watch's day, a sun/moon theme switch, a phone layout with a menu and swipeable screenshots. The demo video plays on the page (YouTube), and Download for Android fetches the CareLoop test build from this repo's latest release | (this PR) |
 | 2026-11-30 | Sam Selvaraj | The landing page: hero with an animated day, the visit-versus-day strip, how it works, a zoomable timeline, the product tour, the model, MLOps, privacy, getting the app, demo and team; light, dark and system themes; works on phones | — |

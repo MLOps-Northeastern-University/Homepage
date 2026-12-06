@@ -76,7 +76,7 @@
     el('path', { d: pathOf(band) + 'Z', class: 'bd fade' }, svg);
     for (const d of DOSES) el('line', { x1: x(d), x2: x(d), y1: pad.t, y2: h - pad.b, class: 'dose fade' }, svg);
     const line = el('path', { d: pathOf(b.map((p) => [x(p.t), y(p.mean)])), class: 'ln' }, svg);
-    for (const t of [6, 9, 12, 15, 18, 21].map((k) => k * H)) {
+    for (const t of (w < 480 ? [6, 12, 18] : [6, 9, 12, 15, 18, 21]).map((k) => k * H)) {
       const tx = el('text', { x: x(t), y: h - 4, 'text-anchor': t === DAY_START ? 'start' : 'middle' }, svg);
       tx.textContent = fmt(t);
     }
@@ -167,27 +167,43 @@
   function buildStrip() {
     const strip = document.getElementById('daystrip');
     if (!strip) return;
-    const VISIT = 10;
+    const VISIT = 9; // a visit at 9 am, during the morning dose's ON time
+    const per = H / WINDOW;
     for (let hr = 0; hr < 24; hr++) {
       const cell = document.createElement('div');
-      cell.className = 'h' + (hr === VISIT ? ' visit' : '');
+      const awake = hr >= 6 && hr < 23;
+      let state = 'sleep', share = 0;
+      if (awake) {
+        const i0 = ((hr * H - DAY_START) / WINDOW) | 0;
+        let off = 0; for (let i = i0; i < i0 + per; i++) off += tremor[i] > 2 ? 1 : 0;
+        share = off / per; state = share >= 0.25 ? 'off' : 'on';
+      }
+      cell.className = `h ` + state + (hr === VISIT ? ' visit' : '');
+      cell.title = `` + fmt(hr * H) + ': ' + (state === 'sleep' ? 'asleep' : state === 'off' ? `OFF ` + Math.round(share * 60) + ' min' : 'ON');
       const fill = document.createElement('div');
       fill.className = 'fill';
-      const awake = hr >= 6 && hr < 23;
-      if (!awake) fill.style.background = 'var(--sleep)';
-      else {
-        const i0 = ((hr * H - DAY_START) / WINDOW) | 0, i1 = i0 + H / WINDOW;
-        let off = 0; for (let i = i0; i < i1; i++) off += tremor[i] > 2 ? 1 : 0;
-        const share = off / (H / WINDOW);
-        fill.style.background = `color-mix(in srgb, var(--line) ${Math.round(12 + share * 88)}%, var(--wash))`;
-      }
-      fill.style.transitionDelay = `${(reduced ? 0 : hr * 45)}ms`;
+      if (state === 'off') fill.style.background = `color-mix(in srgb, var(--line) ` + Math.round(45 + share * 55) + `%, var(--wash))`;
+      fill.style.transitionDelay = (reduced ? 0 : hr * 45) + 'ms';
       cell.appendChild(fill);
-      if (hr % 6 === 0) { const t = document.createElement('span'); t.className = 't' + (hr === 0 || hr === 12 ? ' show' : ''); t.textContent = fmt(hr * H); cell.appendChild(t); }
-      if (hr === VISIT) { const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'Clinic visit'; cell.style.overflow = 'visible'; cell.appendChild(tag); }
+      if (hr === VISIT) { const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'Clinic visit'; cell.appendChild(tag); }
       strip.appendChild(cell);
     }
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { strip.classList.add('in'); io.disconnect(); } }), { threshold: 0.4 });
+    // A time axis under the strip.
+    const axis = document.createElement('div');
+    axis.className = 'daystrip-axis';
+    for (const hr of [0, 6, 12, 18, 24]) { const t = document.createElement('span'); t.style.left = (hr / 24 * 100) + '%'; t.textContent = fmt((hr % 24) * H); axis.appendChild(t); }
+    strip.after(axis);
+    // What the visit saw, against what the watch saw.
+    let offWin = 0, runs = 0, inRun = 0;
+    for (let i = 0; i < n; i++) { if (tremor[i] > 2) { offWin++; inRun++; } else { if (inRun >= 90) runs++; inRun = 0; } }
+    if (inRun >= 90) runs++;
+    const sum = document.createElement('div');
+    sum.className = 'daystrip-sum';
+    sum.innerHTML = `<div><small>The visit saw</small><b><i class="k k-on"></i>One hour, ON</b></div>` +
+      `<div><small>The watch saw</small><b><i class="k k-off"></i>` + (offWin * WINDOW / H).toFixed(1) + ` h OFF, in ` + runs + ` wearing-off spells</b></div>`;
+    const key = document.querySelector('.daystrip-key');
+    (key || axis).after(sum);
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { strip.classList.add('in'); sum.classList.add('in'); io.disconnect(); } }), { threshold: 0.4 });
     io.observe(strip);
   }
 
@@ -376,6 +392,7 @@
   function wireTheme() {
     const root = document.documentElement;
     const buttons = document.querySelectorAll('[data-theme-choice]');
+    const toggle = document.querySelector('.theme-toggle');
     // Each <picture>'s dark source follows the choice too, not just the system setting.
     const darkSources = [...document.querySelectorAll('picture source')].filter((s) => /prefers-color-scheme:\s*dark/.test(s.media));
     darkSources.forEach((s) => { s.dataset.media = s.media; });
@@ -383,13 +400,94 @@
       if (choice === 'system') delete root.dataset.theme; else root.dataset.theme = choice;
       darkSources.forEach((s) => { s.media = choice === 'dark' ? 'all' : choice === 'light' ? 'not all' : s.dataset.media; });
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeChoice === choice)));
+      const dark = choice === 'dark' || (choice === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+      if (toggle) { toggle.classList.toggle('is-dark', dark); toggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme'); }
       try { if (choice === 'system') localStorage.removeItem('mednova-theme'); else localStorage.setItem('mednova-theme', choice); } catch (e) { /* private mode */ }
       // The charts read their colours from CSS, so redraw them in the new ones.
       requestAnimationFrame(() => { drawExplorer(); });
     };
     buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.themeChoice)));
+    if (toggle) toggle.addEventListener('click', () => apply(toggle.classList.contains('is-dark') ? 'light' : 'dark'));
+    // Following the system, the toggle shows whatever the system switches to.
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!root.dataset.theme) apply('system'); });
     apply(root.dataset.theme || 'system');
   }
+
+  // On phones, wide portal screenshots open on the patient page rather than the sidebar.
+  const panToContent = () => document.querySelectorAll(".pan").forEach((p) => {
+    if (p.scrollWidth > p.clientWidth && p.querySelector("img[src*=shot-]")) p.scrollLeft = p.scrollWidth * 0.27;
+  });
+  window.addEventListener("load", panToContent);
+  document.querySelectorAll("[role=tab]").forEach((t) => t.addEventListener("click", () => requestAnimationFrame(panToContent)));
+
+  // ---------- The phone menu ----------
+  (() => {
+    const nav = document.querySelector(".nav"), btn = document.querySelector(".menu-btn");
+    if (!btn) return;
+    const set = (open) => { nav.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open)); btn.setAttribute("aria-label", open ? "Close menu" : "Menu"); };
+    btn.addEventListener("click", () => set(!nav.classList.contains("open")));
+    nav.querySelectorAll("nav a").forEach((a) => a.addEventListener("click", () => set(false)));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+    document.addEventListener("click", (e) => { if (!nav.contains(e.target)) set(false); });
+  })();
+
+  // ---------- Team dots follow the swipe ----------
+  (() => {
+    const list = document.querySelector(".team"), dots = [...document.querySelectorAll(".team-dots i")];
+    if (!list || !dots.length) return;
+    list.addEventListener("scroll", () => {
+      const items = [...list.children], mid = list.scrollLeft + list.clientWidth / 2;
+      let best = 0; items.forEach((it, i) => { if (Math.abs(it.offsetLeft + it.offsetWidth / 2 - mid) < Math.abs(items[best].offsetLeft + items[best].offsetWidth / 2 - mid)) best = i; });
+      dots.forEach((d, i) => d.classList.toggle("on", i === best));
+    }, { passive: true });
+  })();
+
+  // ---------- Phones: tap a wide picture to see it large ----------
+  (() => {
+    const box = document.getElementById("lightbox");
+    if (!box) return;
+    const img = box.querySelector("img"), scroller = box.querySelector(".lb-scroll");
+    let opener = null;
+    const close = () => { if (box.hidden) return; box.hidden = true; document.body.style.overflow = ""; if (history.state && history.state.lightbox) history.back(); if (opener) opener.focus(); };
+    document.querySelectorAll(".pan").forEach((pan) => {
+      pan.tabIndex = -1;
+      pan.addEventListener("click", () => {
+        if (innerWidth > 700) return;
+        const pic = pan.querySelector("img");
+        img.src = pic.currentSrc || pic.src; img.alt = pic.alt;
+        box.hidden = false; document.body.style.overflow = "hidden"; opener = pan;
+        history.pushState({ lightbox: true }, "");
+        requestAnimationFrame(() => { scroller.scrollLeft = pic.src.includes("shot-") ? (scroller.scrollWidth - scroller.clientWidth) * 0.4 : 0; scroller.scrollTop = 0; box.querySelector(".lb-close").focus(); });
+      });
+    });
+    box.querySelector(".lb-close").addEventListener("click", close);
+    box.addEventListener("click", (e) => { if (e.target === box || e.target === scroller) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    // The phone back button closes it instead of leaving the page.
+    addEventListener("popstate", () => { if (!box.hidden) { box.hidden = true; document.body.style.overflow = ""; } });
+  })();
+
+  // The hero wallpaper brightens under the pointer, as on the sign-in page.
+  (() => {
+    const lit = document.getElementById('hero-lit'), hero = document.querySelector('.hero');
+    if (!lit || reduced) return;
+    hero.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const r = lit.getBoundingClientRect();
+      lit.style.setProperty('--x', (e.clientX - r.left) + 'px');
+      lit.style.setProperty('--y', (e.clientY - r.top) + 'px');
+      lit.classList.add('on');
+    });
+    hero.addEventListener('pointerleave', () => lit.classList.remove('on'));
+  })();
+
+  // Over the green hero the header is see-through; past it, solid again.
+  (() => {
+    const nav = document.querySelector('.nav'), hero = document.querySelector('.hero.v-a');
+    if (!nav || !hero) return;
+    const update = () => { const over = hero.getBoundingClientRect().bottom > nav.offsetHeight; nav.classList.toggle('on-hero', over); nav.classList.toggle('frosted', over && scrollY > 12); };
+    addEventListener('scroll', update, { passive: true }); addEventListener('resize', update); update();
+  })();
 
   wireTheme(); drawHero(); heroMotion(); drawMini(); buildStrip(); drawExplorer(); wireExplorer(); wireTabs(); wireReveal(); wireScroll();
   let rz = 0;
