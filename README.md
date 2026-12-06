@@ -2,7 +2,7 @@
 
 The public landing page for MedNova, our Parkinson's monitoring system: what it does, how it works, the product, the model, and how patients get the app. It is meant for the Firebase Hosting site `mednova.web.app`.
 
-> **Status:** built and checked locally (light and dark, desktop and phone). Not deployed yet. The demo video, the app download link and a few photos are still to come.
+> **Status:** live at https://mednova.web.app. The demo video plays on the page, and "Download for Android" fetches the CareLoop test build from this repo's latest release.
 
 ## What's on the page
 
