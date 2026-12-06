@@ -59,4 +59,5 @@ firebase deploy --only hosting --project <project-id>
 
 | Date | Who | What | PR |
 |---|---|---|---|
+| 2026-12-06 | Sam Selvaraj | Live at mednova.web.app in the team's Firebase project. A new hero in the sign-in page's green, the day strip with the visit against the watch's day, a sun/moon theme switch, a phone layout with a menu and swipeable screenshots. The demo video plays on the page (YouTube), and Download for Android fetches the CareLoop test build from this repo's latest release | (this PR) |
 | 2026-11-30 | Sam Selvaraj | The landing page: hero with an animated day, the visit-versus-day strip, how it works, a zoomable timeline, the product tour, the model, MLOps, privacy, getting the app, demo and team; light, dark and system themes; works on phones | — |
